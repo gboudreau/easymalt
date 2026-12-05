@@ -124,6 +124,7 @@ button, input, select, textarea, .btn { font-size: 1rem; }
 .em-transaction-page input[type="date"] { width: 11rem; max-width: 100%; }
 .em-tag-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem 1.25rem; }
 .em-transaction-page .ts-control { min-height: 2.65rem; align-items: center; background: var(--bs-body-bg); color: var(--bs-body-color); }
+[data-bs-theme="dark"] .em-transaction-page .ts-control > input { color: inherit; }
 .em-transaction-page .ts-dropdown { color: var(--bs-body-color); border-color: var(--bs-border-color); }
 [data-bs-theme="dark"] .em-transaction-page .ts-dropdown .active { background: #39424f; color: var(--em-ink); }
 .em-transaction-actions { padding-block: .5rem 1.5rem; }
