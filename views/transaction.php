@@ -122,9 +122,12 @@ $post_process_result = $view['post_process_result'];
                 ?>
                 <div class="em-tag-groups">
                     <?php foreach ($tagGroups as $group) : ?>
+                        <?php
+                        $group = array_filter($group, static fn($tag) => in_array($tag, $tags, true));
+                        if (!$group) continue;
+                        ?>
                         <div>
                             <?php foreach ($group as $tag) : ?>
-                                <?php if (!in_array($tag, $tags, true)) continue; ?>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="tag_<?php phe($tag) ?>" name="tags[]" value="<?php phe($tag) ?>" <?php echo_if(array_contains($txn->tags, $tag), 'checked="checked"') ?>>
                                     <label class="form-check-label" for="tag_<?php phe($tag) ?>"><?php phe($tag) ?></label>
