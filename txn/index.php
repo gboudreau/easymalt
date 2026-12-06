@@ -17,7 +17,7 @@ if (!empty($_REQUEST['id']) && $_REQUEST['id'] != 'new') {
     $txn = DB::getFirst($q, ['id' => (int) @$_REQUEST['id'], 'default_currency' => $default_currency_name]);
 
     if (empty($txn)) {
-        die("Transaction (ID " . @$_REQUEST['id'] . ") not found.");
+        die("Transaction (ID " . he(@$_REQUEST['id']) . ") not found.");
     }
 
     if (empty($txn->tags)) {
