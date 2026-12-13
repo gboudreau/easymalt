@@ -3,10 +3,11 @@ namespace EasyMalt;
 chdir(__DIR__.'/..');
 require 'init.inc.php';
 
-$year = date('Y', strtotime('last year'));
-if (!empty($_GET['year'])) {
-    $year = $_GET['year'];
+$year = filter_var($_GET['year'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1000, 'max_range' => 9999]]);
+if ($year === false) {
+    $year = (int) date('Y', strtotime('last year'));
 }
+$scroll_pos = filter_var($_GET['scrollPos'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
 
 $taxes_config = Config::get('TAXES_WHERE_CLAUSE');
 $where = [];
@@ -62,7 +63,7 @@ renderView('taxes', [
     'year' => $year,
     'taxes_config' => $taxes_config,
     'transactions' => $transactions,
-    'scroll_pos' => $_GET['scrollPos'] ?? null,
+    'scroll_pos' => $scroll_pos === false ? null : $scroll_pos,
 ]);
 
 $_SESSION['previous_page'] = preg_replace('/&scrollPos=\d+/', '', $_SERVER['REQUEST_URI']);

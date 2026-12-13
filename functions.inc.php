@@ -111,11 +111,15 @@ function echo_amount($amount, $currency = NULL) {
     if (empty($currency)) {
         $currency = $default_currency_name;
     }
-    echo_if($currency == $default_currency_name, $default_currency_symbol, $currency);
+    phe($currency == $default_currency_name ? $default_currency_symbol : $currency);
     echo '&nbsp;' . number_format($amount, 2);
 }
 
-function postProcessNewTransactions() {
+function postProcessNewTransactions(bool $response_is_html) {
+    $write = static function (string $message) use ($response_is_html): void {
+        echo $response_is_html ? he($message) : $message;
+    };
+
     try {
         // Copy Questrade transactions to gbnp_investments DB
         $q = "SELECT t.*, a2.id AS investment_account_id FROM transactions t JOIN accounts a ON (a.id = t.account_id) JOIN gbnp_investments.accounts a2 ON (a2.number = a.account_number) WHERE t.post_processed = 'no' AND a.routing_number = 'questrade' ORDER BY id";
@@ -167,13 +171,13 @@ function postProcessNewTransactions() {
                 $price_per_share = 0;
                 $symbol = 'ZCN.TO';
             } else {
-                echo "WARNING: unparseable Questwealth transaction\nIn: " . json_encode($t, JSON_PRETTY_PRINT);
+                $write("WARNING: unparseable Questwealth transaction\nIn: " . json_encode($t, JSON_PRETTY_PRINT));
                 continue;
             }
             $q = "SELECT MAX(id) FROM gbnp_investments.symbols WHERE symbol_yahoo = :symbol";
             $symbol_id = DB::getFirstValue($q, $symbol);
             if (empty($symbol_id)) {
-                echo "WARNING: missing symbol in gbnp_investments.symbols: '$symbol'\nIn: " . json_encode($t, JSON_PRETTY_PRINT);
+                $write("WARNING: missing symbol in gbnp_investments.symbols: '$symbol'\nIn: " . json_encode($t, JSON_PRETTY_PRINT));
                 continue;
             }
 
@@ -192,7 +196,7 @@ function postProcessNewTransactions() {
                                                          quantity = :quantity, price_per_share = :price_per_share, gross_amount = :amount, net_amount = :amount";
             $id = DB::insert($q, $params);
             if ($id) {
-                echo "Importing Questrade transaction: " . implode("\t", (array) $t) . "\n";
+                $write("Importing Questrade transaction: " . implode("\t", (array) $t) . "\n");
             }
         }
     } catch (Exception $e) {
@@ -209,7 +213,7 @@ function postProcessNewTransactions() {
     foreach ($transactions as $t) {
         $result = postProcessTransaction($t, $pp_settings);
         if ($result) {
-            echo "$result\n";
+            $write("$result\n");
         }
     }
 }

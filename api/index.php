@@ -1,5 +1,7 @@
 <?php
 namespace EasyMalt;
+$response_is_html = ($_REQUEST['format'] ?? null) === 'html';
+header($response_is_html ? 'Content-Type: text/html; charset=UTF-8' : 'Content-Type: text/plain; charset=UTF-8');
 chdir(__DIR__.'/..');
 require 'init.inc.php';
 
@@ -79,15 +81,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 
-    postProcessNewTransactions();
+    postProcessNewTransactions($response_is_html);
 
     if (!empty($new_txn_ids)) {
         $url = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['SERVER_NAME'] . '/';
         $q = "ids=" . implode(',', array_unique($new_txn_ids));
         $url = "$url?q=" . urlencode($q);
         echo "\nReview new transactions here: \n";
-        if (@$_REQUEST['format'] == 'html') {
-            echo "<a href='$url'>$url</a>";
+        if ($response_is_html) {
+            $escaped_url = he($url);
+            echo "<a href='$escaped_url'>$escaped_url</a>";
         } else {
             echo $url;
         }

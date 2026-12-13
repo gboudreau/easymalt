@@ -12,7 +12,9 @@ require_once __DIR__.'/views/render.inc.php';
 try {
     DB::connect();
 } catch (\Exception $ex) {
-    die($ex->getMessage());
+    error_log($ex->getMessage());
+    http_response_code(500);
+    die("Can't connect to the database. Please try again later.");
 }
 
 ini_set('error_reporting', E_ALL);
@@ -32,5 +34,6 @@ Cookie::setcookie('is_dark', $is_dark ? '1' : '0', time() + 365*24*60*60, '/');
 $GLOBALS['is_dark'] = $is_dark;
 
 if (!empty(session_save_path()) && !is_writable(session_save_path())) {
-    echo '<div style="color:red">Warning: Session path "'.session_save_path().'" is not writable for PHP!</div>';
+    $warning = 'Warning: Session path "' . session_save_path() . '" is not writable for PHP!';
+    echo ($response_is_html ?? true) ? '<div style="color:red">' . he($warning) . '</div>' : $warning . "\n";
 }

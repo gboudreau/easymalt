@@ -79,11 +79,11 @@ $scroll_pos = $view['scroll_pos'];
         scrollPosition = Math.round($(document).scrollTop());
         $(window).scroll(function() {
             scrollPosition = Math.round($(document).scrollTop());
-            history.replaceState(null, '', '/taxes/?year=<?php echo $year ?>&scrollPos='+scrollPosition);
+            history.replaceState(null, '', <?php echo json_encode('/taxes/?year=' . $year . '&scrollPos=', JSON_HEX_TAG) ?> + scrollPosition);
         });
         <?php if (!empty($scroll_pos)) : ?>
         $('html, body').animate({
-            scrollTop: <?php echo $scroll_pos ?>
+            scrollTop: <?php echo json_encode($scroll_pos) ?>
         }, 300);
         <?php endif; ?>
     });
